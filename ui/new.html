@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="dark sharp">
+<head>
+<meta charset="utf-8">
+<title>New download</title>
+<link rel="stylesheet" href="silk.css">
+<style>
+body{border:1px solid var(--line)}
+.minihero{margin-top:12px}
+.minihero .r{text-align:right}
+.name{display:flex;gap:8px}
+.name .fld{flex:1}
+.eta{font-family:var(--fm);font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-right:auto}
+.eta b{color:var(--fg);font-weight:400}
+label.chk{margin-right:auto}
+</style>
+</head>
+<body>
+<div class="dlgwin" id="root"></div>
+<script src="silk-shader.js"></script>
+<script src="theme.js"></script>
+<script src="dlg.js"></script>
+<script>
+boot((info) => {
+  const d = info.data, opts = d.options || null;
+  let pick = d.selected != null ? d.selected : 0;
+  let folder = d.folder, name = opts ? (opts[pick].name || d.name) : d.name;
+  const sp = d.speed || 0;
+  $('#root').innerHTML = titleBar(info.name + ' · New download') + `<div class="in">
+    <h4>${opts ? 'Choose quality' : 'Save this file?'}</h4>
+    <div class="minihero silkbox"><div class="mat" id="mat"></div><div class="grain"></div>
+      <div style="min-width:0"><span>${esc(d.what || (opts ? 'Video' : 'File'))}</span><b id="hTitle"></b></div>
+      <div class="r"><span>Size</span><b id="hSize" style="font-size:20px"></b></div></div>
+    ${opts ? `<div class="lbl">Quality${sp ? ` · time at ${(sp / 1048576).toFixed(1)} MB/s` : ''}</div><div class="opts" id="opts">${opts.map((o, i) =>
+      `<button class="opt ${i === pick ? 'on' : ''}" data-o="${i}">${esc((o.label || '').replace(/ · MP4/, ''))}<small><span>${human(o.size)}${o.note ? ' · ' + esc(o.note) : ''}</span><em>${sp && o.size ? roughly(o.size / sp) : ''}</em></small></button>`).join('')}</div>` : ''}
+    <div class="lbl">File name</div><div class="fld"><input id="nm" spellcheck="false"></div>
+    <div class="lbl">Save to</div><div class="fld">${ic('folder')}<span id="fd" style="overflow:hidden;text-overflow:ellipsis"></span><span class="x" id="chg">Change</span></div>
+    <div class="row2"><label class="chk"><input type="checkbox" id="rem"><i></i>Always save here</label>
+      <span class="eta" id="eta"></span>
+      <button class="btn sec" id="no">Cancel</button><button class="btn pri" id="go">${ic('dl', 15, 2.2)}Download</button></div></div>`;
+  SiaTheme.silk($('#mat'), [0.6, 0.2]);
+  const size = () => (opts ? opts[pick].size : d.size) || 0;
+  function paint() {
+    $('#nm').value = name; $('#fd').textContent = folder; $('#fd').title = folder;
+    $('#hTitle').textContent = d.title || name; $('#hSize').textContent = human(size()) || 'Unknown';
+    const t = sp && size() ? size() / sp : 0;
+    $('#eta').innerHTML = t ? `${ic('clock', 13)}<span><b>${roughly(t)}</b> · ready ${clock(Date.now() + t * 1000)}</span>` : '';
+  }
+  paint();
+  const optsEl = $('#opts');
+  if (optsEl) optsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-o]'); if (!b) return;
+    pick = +b.dataset.o; name = opts[pick].name || name;
+    optsEl.querySelectorAll('.opt').forEach((x) => x.classList.toggle('on', x === b)); paint();
+  });
+  $('#nm').addEventListener('input', (e) => (name = e.target.value));
+  $('#chg').onclick = async () => {
+    const got = await api().browse(folder + '\\' + name);
+    if (got) { const i = got.lastIndexOf('\\'); folder = got.slice(0, i); name = got.slice(i + 1); paint(); }
+  };
+  $('#no').onclick = () => api().answer(null);
+  const go = () => {
+    const n = name.trim().replace(/[\\/:*?"<>|]/g, '_');
+    if (!n) return $('#nm').focus();
+    api().answer({ path: folder.replace(/\\$/, '') + '\\' + n, remember: $('#rem').checked, choice: opts ? pick : null });
+  };
+  $('#go').onclick = go;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  $('#go').focus();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark sharp">
+<head>
+<meta charset="utf-8">
+<title>SilkGet</title>
+<link rel="stylesheet" href="silk.css">
+<style>
+body{display:flex;flex-direction:column;border:1px solid var(--line)}
+.shell{flex:1;display:grid;grid-template-columns:216px 1fr;min-height:0}
+/* sidebar */
+.side{position:relative;overflow:hidden;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;padding:0 12px 14px;margin-top:-40px;padding-top:40px}
+.side>.silk{position:absolute;inset:-20px;opacity:var(--sideop);z-index:0;filter:blur(5px)}
+.side>*:not(.silk){position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mk{width:28px;height:28px;border-radius:var(--ri);display:grid;place-items:center;background:var(--logo);color:var(--logofg)}
+.logo b{font-size:17px;font-weight:750;letter-spacing:-.02em;font-stretch:88%}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--rb);font-size:13px;color:var(--mut);width:100%;text-align:left}
+.nav:hover{color:var(--fg);background:var(--fieldhov)}
+.nav.on{background:var(--navon);color:var(--fg);box-shadow:var(--navsh)}
+:root.sharp .nav.on{box-shadow:inset 2px 0 0 var(--acc2)}
+.nav .c{margin-left:auto;font-size:10.5px;opacity:.75;font-family:var(--fm)}
+.grp{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut2);padding:16px 10px 6px;font-family:var(--fm)}
+.dot{width:8px;height:8px;border-radius:var(--rchip)}
+:root.soft .dot{border-radius:3px}
+.side .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0 24px 18px;margin-top:-40px;padding-top:40px}
+.view{display:none;flex-direction:column;gap:14px;min-height:0;flex:1}
+.view.on{display:flex}
+.mh{display:flex;align-items:center;gap:10px;padding-top:4px}
+.mh h3{font-size:27px;font-weight:750;letter-spacing:-.03em;line-height:1.1;font-stretch:88%}
+.mh .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:var(--rb);background:var(--field);border:1px solid var(--line);color:var(--mut);font-size:12.5px;width:200px}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:12.5px}
+.search:focus-within{border-color:var(--acc2)}
+.search kbd{font-family:var(--fm);font-size:10px;opacity:.7}
+/* hero */
+.hero{min-height:128px;border-radius:var(--rh);display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:end;padding:16px 20px;flex:none}
+.hero .l{font-family:var(--fm);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.hero .big{font-size:58px;font-weight:700;letter-spacing:-.005em;line-height:.9;margin-top:6px;font-variant-numeric:tabular-nums;font-stretch:80%;white-space:nowrap}
+.hero .big small{font-size:15px;letter-spacing:0;margin-left:10px;opacity:.8;font-family:var(--fm);font-weight:400}
+.hero .eta{font-family:var(--fm);font-size:11px;margin-top:8px;opacity:.9;white-space:nowrap}
+.hero .eta b{font-weight:400;padding:2px 7px;border-radius:var(--rchip);background:rgba(255,255,255,.16)}
+:root.light .hero .eta b{background:rgba(0,0,0,.07)}
+.hero svg{align-self:end;width:100%;height:76px;opacity:.9;overflow:visible}
+.hero .kv{display:flex;gap:22px;text-align:right}
+.hero .kv b{display:block;font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1;font-stretch:85%;font-variant-numeric:tabular-nums}
+.hero .kv span{font-family:var(--fm);font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+/* list */
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px}
+:root.sharp .list{gap:0;border:1px solid var(--line);background:var(--card)}
+.row{display:grid;grid-template-columns:38px minmax(0,1fr) 160px 108px;gap:14px;align-items:center;padding:10px 14px;border-radius:var(--rc);background:var(--card);border:1px solid var(--line);box-shadow:var(--cardsh);flex:none}
+:root.sharp .row{border:0;border-bottom:1px solid var(--line);box-shadow:none;background:transparent}
+:root.sharp .row.sel{background:var(--rowhl);box-shadow:inset 2px 0 0 var(--acc2)}
+:root.soft .row.sel{border-color:var(--acc2)}
+.row:hover{background:var(--rowhl)}
+.ic{width:38px;height:38px;border-radius:var(--ri);display:grid;place-items:center}
+.nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:10.5px;color:var(--mut);margin-top:3px;display:flex;gap:8px;align-items:center;white-space:nowrap;font-family:var(--fm);overflow:hidden}
+.meta .er{color:var(--err);overflow:hidden;text-overflow:ellipsis}
+.row .bar{margin-top:8px}
+.rate{text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+.rate .big{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.rate .s{color:var(--mut);font-size:10px;margin-top:2px;font-family:var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rate .s b{color:var(--fg);font-weight:400}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mut);padding:40px}
+.empty b{display:block;color:var(--fg);font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.empty kbd{font-family:var(--fm);font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:var(--rchip)}
+/* settings */
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:18px;overflow:auto;min-height:0;padding-bottom:6px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:var(--rc);padding:18px 18px 16px;box-shadow:var(--cardsh)}
+:root.sharp .card{border-radius:0}
+.card h5{font-size:16px;font-weight:700;letter-spacing:-.015em;margin-bottom:2px}
+.card .sub{font-size:12px;color:var(--mut)}
+.opt-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.opt-row:first-of-type{border-top:0}
+.opt-row .tx{flex:1}
+.opt-row .tx b{display:block;font-weight:600;font-size:13px}
+.opt-row .tx span{font-size:11.5px;color:var(--mut)}
+.opt-row input{display:none}
+.swg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swc{border:1px solid var(--line);border-radius:var(--rb);padding:6px;background:var(--field);text-align:left}
+.swc:hover{background:var(--fieldhov)}
+.swc.on{border-color:var(--acc2);box-shadow:0 0 0 3px var(--ring)}
+.swc .chipbg{height:40px;border-radius:max(0px,calc(var(--rb) - 3px))}
+.swc .n{font-size:12px;font-weight:600;margin:6px 2px 1px;display:flex;justify-content:space-between;align-items:center;color:var(--fg)}
+.swc .n i{font-style:normal;font-family:var(--fm);font-size:9px;color:var(--chipfg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prev{height:66px;border-radius:var(--rh);padding:10px 14px;display:flex;align-items:flex-end;justify-content:space-between}
+.prev b{font-size:24px;font-weight:700;letter-spacing:-.03em;font-stretch:80%}
+.prev span{font-family:var(--fm);font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.tools{font-family:var(--fm);font-size:11px;color:var(--mut);line-height:1.9}
+.tools b{color:var(--fg);font-weight:400}
+/* add modal */
+.scrim{position:fixed;inset:40px 0 0 0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:20;backdrop-filter:blur(3px)}
+:root.light .scrim{background:rgba(30,30,20,.18)}
+.scrim.on{display:grid}
+.modal{width:560px;max-height:calc(100% - 40px);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:var(--rw);box-shadow:0 30px 80px -20px var(--shadow);padding:20px 22px}
+.modal h4{font-size:21px;font-weight:750;letter-spacing:-.025em;font-stretch:88%}
+.modal .hint{font-size:12px;color:var(--mut);margin-top:3px}
+.modal .msg{font-size:12px;color:var(--mut);padding:10px 0 0;font-family:var(--fm)}
+.modal .msg.er{color:var(--err)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:var(--rb);padding:10px 14px;font-size:12.5px;box-shadow:0 18px 40px -12px var(--shadow);display:none}
+.toast.on{display:block}
+
+.offs{border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.offs>b{display:block;font-size:13.5px}.offs>span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.offadd{display:flex;gap:8px;margin-top:10px}
+.offadd input{flex:1;min-width:0;background:var(--field,transparent);border:1px solid var(--line);border-radius:var(--rb);color:var(--fg);font:13px var(--ff);padding:8px 10px;outline:0}
+.offadd button{padding:0 14px;border:1px solid var(--line);border-radius:var(--rb);font-size:13px;color:var(--fg)}
+.offadd button:hover,.offchip:hover{background:var(--fieldhov)}
+#offList{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.offchip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;border:1px solid var(--line);border-radius:var(--rb);font:12px var(--fm);color:var(--fg)}
+.offchip i{font-style:normal;opacity:.6;cursor:pointer}
+/* update available bar + About version row */
+.upd{display:none;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--rc);background:var(--card);font-size:13px}
+.upd.on{display:flex}
+.upd .dotu{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc2) 25%,transparent)}
+.upd .sp,.updrow .sp{flex:1}
+.updrow{display:flex;align-items:center;gap:10px;margin-top:12px;font:12px var(--fm);color:var(--mut)}
+/* signature (Settings > About only) */
+.sig{display:flex;align-items:baseline;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sig .by{font:10px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--mut2)}
+.sig .nm{font-size:30px;font-weight:780;letter-spacing:-.035em;font-stretch:76%;line-height:1;
+  background:linear-gradient(100deg,var(--fg) 0%,var(--fg) 35%,var(--acc2) 50%,var(--fg) 65%,var(--fg) 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sigsh 6s ease-in-out infinite}
+.sig .th{flex:1;height:1px;align-self:center;background:linear-gradient(90deg,var(--acc2),transparent);opacity:.6}
+@keyframes sigsh{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+:root.still .sig .nm{animation:none}
+/* right-click menu on a download */
+.cm{position:fixed;z-index:60;min-width:200px;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:var(--rb);box-shadow:0 18px 40px rgba(0,0,0,.45);display:none}
+.cm.on{display:block}
+.cm button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;font-size:13px;color:var(--fg);border-radius:var(--rb);text-align:left}
+.cm button:hover{background:var(--fieldhov)}
+.cm button.red{color:#ff8a8a}
+.cm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+/* bigger screen (maximized): grow the whole UI so it does not look tiny */
+@media (min-width:1500px){html{zoom:1.08}}
+@media (min-width:1750px){html{zoom:1.16}}
+@media (min-width:2200px){html{zoom:1.3}}
+@media (min-width:2800px){html{zoom:1.5}}
+</style>
+</head>
+<body>
+<div class="tb pywebview-drag-region"><span class="t pywebview-drag-region"></span>
+  <span class="wc"><button data-win="min" title="Minimize"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 12h12"/></svg></button>
+  <button data-win="max" title="Maximize"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg></button>
+  <button data-win="close" class="close" title="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 6.5l11 11m0-11-11 11"/></svg></button></span>
+</div>
+<div class="shell">
+  <aside class="side"><div class="silk" id="sideSilk"></div>
+    <div class="logo pywebview-drag-region"><span class="mk" id="logoMk"></span><b id="appName">SilkGet</b></div>
+    <div id="navs"></div>
+    <div class="grp">Categories</div>
+    <div id="cats"></div>
+    <div class="foot"><button class="nav" data-view="settings" id="navSettings"></button></div>
+  </aside>
+  <main class="main">
+    <section class="view on" id="vList">
+      <div class="mh"><h3 id="listTitle">Downloads</h3><span class="sp"></span>
+        <label class="search"><span id="icSearch"></span><input id="q" placeholder="Search" spellcheck="false"><kbd>Ctrl K</kbd></label>
+        <button class="btn pri" id="btnAdd"></button></div>
+      <div class="hero silkbox" id="hero"><div class="mat" id="heroMat"></div><div class="grain"></div>
+        <svg class="gold" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M-10 110 C 80 20, 160 140, 260 50 S 380 10, 420 40" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity=".85"/><path d="M-10 124 C 90 40, 170 150, 270 66 S 390 30, 420 58" fill="none" stroke="var(--gold)" stroke-width=".8" opacity=".55"/></svg>
+        <div><div class="l">Speed now</div><div class="big" id="speed">0.0<small>MB/s</small></div><div class="eta" id="eta">Nothing downloading</div></div>
+        <svg id="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path id="sparkA" fill="url(#sg)"/><path id="sparkL" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>
+        <div class="kv"><div><b id="kActive">0</b><span>Active</span></div><div><b id="kPaused">0</b><span>Paused</span></div><div><b id="kToday">0 B</b><span>Today</span></div></div>
+      </div>
+      <div class="upd" id="upd"><span class="dotu"></span><span class="tx" id="updTx"></span><span class="sp"></span>
+        <button class="btn" id="updLater">Later</button><button class="btn pri" id="updGo">Update now</button></div>
+      <div class="list" id="list"></div>
+    </section>
+    <section class="view" id="vSettings">
+      <div class="mh"><h3>Settings</h3></div>
+      <div class="sets">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card"><h5>Saving</h5><div class="sub">Where your downloads go.</div>
+            <div class="lbl">Default folder</div>
+            <div class="fld"><span id="icFolder"></span><span id="folder" style="overflow:hidden;text-overflow:ellipsis"></span><span class="x" id="chgFolder">Change</span><span class="x" id="openFolder" style="margin-left:10px">Open</span></div>
+            <div style="margin-top:10px" id="sw1"></div>
+          </div>
+          <div class="card"><h5>Browser &amp; Windows</h5><div class="sub">How SilkGet works with your browser and PC.</div><div style="margin-top:6px" id="sw2"></div>
+            <div class="offs"><b>Websites where SilkGet stays off</b><span>No download button on their videos, and their downloads stay in the browser.</span>
+              <div class="offadd"><input id="offIn" placeholder="Paste a website, e.g. instagram.com" spellcheck="false"><button id="offAdd">Add</button></div>
+              <div id="offList"></div></div></div>
+          <div class="card"><h5>About</h5><div class="tools" id="tools"></div>
+            <div class="updrow"><span id="verTx">Version</span><span class="sp"></span><button class="btn" id="updCheck">Check for updates</button></div>
+            <div class="sig"><span class="by">Made by</span><span class="nm">Pranjal</span><span class="th"></span></div></div>
+        </div>
+        <div class="card"><h5>Appearance</h5><div class="sub">Give SilkGet your own colour.</div>
+          <div class="lbl">Preview</div>
+          <div class="prev silkbox"><div class="mat" id="prevMat"></div><div class="grain"></div><div><span>Speed now</span><br><b id="prevSpeed">30.0 MB/s</b></div><span id="prevName">Emerald</span></div>
+          <div class="lbl">Colour</div><div class="swg" id="swg"></div>
+          <div class="two"><div><div class="lbl">Mode</div><div class="seg" data-key="mode"><button data-v="dark">Night</button><button data-v="light">White</button><button data-v="auto">Auto</button></div></div>
+            <div><div class="lbl">Corners</div><div class="seg" data-key="corners"><button data-v="sharp">Sharp</button><button data-v="soft">Soft</button></div></div></div>
+          <div class="lbl">Background motion</div><div class="seg" data-key="motion"><button data-v="live">Live silk</button><button data-v="still">Still (saves battery)</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="scrim" id="scrim"><div class="modal">
+  <h4>New download</h4><div class="hint">Paste any download link or a video page (YouTube, Instagram, Pinterest…).</div>
+  <div class="lbl">Link</div>
+  <div class="fld"><span id="icLink"></span><input id="url" placeholder="https://…" spellcheck="false"><span class="x" id="paste">Paste</span></div>
+  <div id="addBody"></div>
+  <div class="lbl">Save to</div><div class="fld"><span id="icFolder2"></span><span id="folder2" style="overflow:hidden;text-overflow:ellipsis"></span><span class="x" id="chgFolder2">Change</span></div>
+  <div class="row2" style="padding-top:18px"><span class="meta" id="addEta" style="margin:0 auto 0 0"></span><button class="btn sec" id="addCancel">Cancel</button><button class="btn pri" id="addGo" disabled></button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="cm" id="cm"></div>
+<script src="silk-shader.js"></script>
+<script src="theme.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

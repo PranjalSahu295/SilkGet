@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" class="dark sharp">
+<head>
+<meta charset="utf-8">
+<title>Download complete</title>
+<link rel="stylesheet" href="silk.css">
+<style>
+body{border:1px solid var(--line)}
+.minihero{margin-top:12px;height:96px}
+.ok{width:30px;height:30px;border-radius:var(--ri);display:grid;place-items:center;background:var(--acc);color:var(--accfg);flex:none}
+.path{font-family:var(--fm);font-size:10.5px;color:var(--mut);margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+label.chk{margin-right:auto}
+</style>
+</head>
+<body>
+<div class="dlgwin" id="root"></div>
+<script src="silk-shader.js"></script>
+<script src="theme.js"></script>
+<script src="dlg.js"></script>
+<script>
+boot((info) => {
+  const d = info.data;
+  $('#root').innerHTML = titleBar(info.name + ' · Download complete') + `<div class="in">
+    <h4>Download complete</h4>
+    <div class="minihero silkbox"><div class="mat" id="mat"></div><div class="grain"></div>
+      <div style="min-width:0"><span>${esc([human(d.size), d.took ? 'took ' + took(d.took) : ''].filter(Boolean).join(' · '))}</span><b>${esc(d.name)}</b></div>
+      <span class="ok">${ic('check', 17, 2.4)}</span></div>
+    <div class="path" title="${esc(d.path)}">${esc(d.path)}</div>
+    <div class="row2"><label class="chk"><input type="checkbox" id="never"><i></i>Don't show this again</label>
+      <button class="btn sec" id="fold">${ic('folder')}Show in folder</button><button class="btn pri" id="open">${ic('open', 15, 2)}Open</button></div></div>`;
+  SiaTheme.silk($('#mat'), [1.2, 0.5]);
+  const close = () => api().answer({ never: $('#never').checked });
+  $('#open').onclick = async () => { await api().open(d.path, false); close(); };
+  $('#fold').onclick = async () => { await api().open(d.path, true); close(); };
+  document.querySelector('[data-win="close"]').onclick = close;
+  $('#open').focus();
+});
+</script>
+</body>
+</html>

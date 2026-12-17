@@ -1,0 +1,19 @@
+# personal notes, logs and local data (never publish)
+PROGRESS.md
+README-old-personal.md
+Start Sia.bat
+_backup_v1/
+jobs.json
+settings.json
+*.log
+webview/
+
+# design drafts (only docs/icon.png is published)
+design/
+
+# build output (the installer goes in GitHub Releases, not the repo)
+build/work/
+build/out/
+build/*.zip
+__pycache__/
+*.pyc
